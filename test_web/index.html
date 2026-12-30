@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同花顺自动买入 · AutoUI js_bridge 测试页</title>
+<style>
+  :root { --bg:#f5f7fb; --card:#fff; --border:#e5e7eb; --text:#111827; --muted:#6b7280;
+          --blue:#2563eb; --green:#15803d; --red:#dc2626; --amber:#b45309;
+          --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--text);
+         font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  h1 { font-size:20px; margin:0; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; }
+  .pill.ok { background:#dcfce7; color:var(--green); }
+  .pill.bad { background:#fee2e2; color:var(--red); }
+  .muted { color:var(--muted); font-size:12px; }
+  button { border:1px solid var(--border); background:#fff; color:var(--text);
+           border-radius:8px; padding:7px 12px; font-size:13px; cursor:pointer; }
+  button:hover { border-color:var(--blue); color:var(--blue); }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; font-weight:600; padding:10px 18px; }
+  button.primary:hover { background:#1d4ed8; color:#fff; }
+  button.danger { background:var(--red); border-color:var(--red); color:#fff; font-weight:600; }
+  button.chip { font-size:12px; padding:5px 10px; background:#eff6ff; border-color:#bfdbfe; color:#1d4ed8; }
+  input, textarea, select { width:100%; border:1px solid var(--border); border-radius:8px;
+                            padding:8px 10px; font:inherit; background:#fff; }
+  textarea { font-family:var(--mono); font-size:12px; resize:vertical; }
+  label { display:block; font-size:12px; color:var(--muted); margin:0 0 4px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:720px) { .two { grid-template-columns:1fr; } }
+  pre { background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px; overflow:auto;
+        font:12px/1.45 var(--mono); margin:0; max-height:300px; }
+  .log { max-height:420px; overflow:auto; font:12px/1.5 var(--mono); }
+  .log div { padding:5px 0; border-bottom:1px dashed #eef2f7; }
+  .oktxt { color:var(--green); font-weight:600; }
+  .errtxt { color:var(--red); font-weight:600; }
+  .warntxt { color:var(--amber); font-weight:600; }
+  .steps { list-style:none; padding:0; margin:0; }
+  .steps li { display:flex; align-items:flex-start; gap:10px; padding:8px 10px; border:1px solid var(--border);
+              border-radius:8px; margin-bottom:6px; }
+  .steps li.active { border-color:var(--blue); background:#eff6ff; }
+  .steps li.ok { border-color:#bbf7d0; background:#f0fdf4; }
+  .steps li.err { border-color:#fecaca; background:#fef2f2; }
+  .steps li.skip { opacity:.65; }
+  .num { width:22px; height:22px; border-radius:50%; background:#e5e7eb; display:inline-flex;
+         align-items:center; justify-content:center; font-size:12px; font-weight:700; flex:none; }
+  .steps li.active .num { background:var(--blue); color:#fff; }
+  .steps li.ok .num { background:var(--green); color:#fff; }
+  .steps li.err .num { background:var(--red); color:#fff; }
+  .banner { background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:10px 12px;
+            border-radius:8px; font-size:12px; margin-top:10px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; position:sticky; top:0; background:#fff; }
+  .treebox { max-height:300px; overflow:auto; }
+  code { font-family:var(--mono); background:#f1f5f9; padding:1px 4px; border-radius:4px; }
+  details summary { cursor:pointer; font-weight:600; font-size:15px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <h1>同花顺自动买入 · js_bridge 测试页</h1>
+        <div class="muted">打开同花顺 → 交易 Tab → 买入 → 代码 588000 / 数量 100 → 执行买入</div>
+      </div>
+      <span id="bridgeStatus" class="pill bad">检测中...</span>
+    </div>
+    <div id="bridgeInfo" class="muted" style="margin-top:8px"></div>
+    <div class="row" style="margin-top:10px">
+      <button onclick="checkStatus()">刷新状态</button>
+      <button onclick="runFlow()" id="btnRun" class="primary">▶ 执行完整买入流程</button>
+      <button onclick="stopFlow()" id="btnStop" disabled>停止</button>
+      <button onclick="runDump()">导出无障碍树</button>
+    </div>
+    <div class="banner">
+      <b>资金安全提示：</b>「演练模式（不提交委托）」默认开启，流程会真实打开同花顺、定位交易页并填入代码与数量，但<b>不会点击最终「买 入」提交按钮</b>。
+      如需真实下单，请手动勾选下方「允许真实下单」；提交后的交易密码/确认弹窗需由你本人确认。
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>下单参数</h2>
+    <div class="grid">
+      <div><label>App 包名</label><input id="p_pkg" value="com.hexin.plat.android"></div>
+      <div><label>证券代码</label><input id="p_code" value="588000"></div>
+      <div><label>数量（股）</label><input id="p_qty" value="100"></div>
+      <div><label>价格（留空 = 保持界面默认价）</label><input id="p_price" placeholder="例如 1.290"></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label style="margin:0"><input type="checkbox" id="p_dryrun" checked style="width:auto"> 演练模式（不提交委托）</label>
+      <span class="muted">关闭后才会点击「买 入」按钮</span>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card">
+      <h2>执行步骤</h2>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="card">
+      <h2>流程日志</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+
+  <details class="card">
+    <summary>通用 js_bridge 调试器（ui_auto_call / 无障碍树）</summary>
+    <div style="margin-top:14px">
+      <div class="row" style="margin-bottom:10px" id="presets"></div>
+      <div class="two">
+        <div>
+          <label>请求 JSON</label>
+          <textarea id="req" rows="8">{"text":"^买入$","package":"com.hexin.plat.android","action":"query"}</textarea>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" onclick="runCallback()">执行 (callback)</button>
+            <button onclick="runPromise()">执行 (Promise)</button>
+            <button onclick="runLaunch()">启动 App</button>
+            <button onclick="runDump()">导出树</button>
+          </div>
+        </div>
+        <div>
+          <label>最近一次结果</label>
+          <pre id="result">等待调用...</pre>
+        </div>
+      </div>
+      <div class="treebox" style="margin-top:12px">
+        <table>
+          <thead><tr><th>#</th><th>class / text / id</th><th>bounds</th><th>flags</th><th></th></tr></thead>
+          <tbody id="treeBody"><tr><td colspan="5" class="muted">尚未导出</td></tr></tbody>
+        </table>
+      </div>
+      <div style="margin-top:8px"><input id="treeFilter" placeholder="过滤 text / class / id..." oninput="renderTree()"></div>
+    </div>
+  </details>
+</div>
+
+<script>
+var PKG_DEFAULT = 'com.hexin.plat.android';
+var STEPS = [
+  { id:'launch',  title:'启动同花顺 App',             detail:'ui_auto_launch_app({package})' },
+  { id:'trade',   title:'定位底部「交易」Tab',         detail:'ui_auto_call text=^交易$ action=tap' },
+  { id:'buyTab',  title:'点击「买入」入口进入下单页',   detail:'ui_auto_call text=^买入$ action=tap' },
+  { id:'code',    title:'输入代码（默认 588000）',     detail:'ui_auto_call @auto_stockcode action=input_text' },
+  { id:'pick',    title:'打开选股弹窗并点选该代码',     detail:'tap @stockname → tap TextView(^588000$)' },
+  { id:'qty',     title:'输入数量（默认 100）',        detail:'ui_auto_call @stockvolume/EditText action=input_text' },
+  { id:'price',   title:'价格（可选）与最终复核',       detail:'核对代码/数量/股票名/价格/可买股数' },
+  { id:'submit',  title:'点击「买 入」提交委托',       detail:'ui_auto_call text=^买 入$ clickable=true action=click' }
+];
+var flowState = { running:false, abort:false, results:{} };
+var lastTree = [];
+var callSeq = 0;
+
+function esc(s) {
+  return String(s).replace(/[&<>"]/g, function (c) {
+    return ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' })[c];
+  });
+}
+function log(msg, kind) {
+  try { console.log('[AutoUI] ' + msg); } catch (e) {}
+  var d = document.createElement('div');
+  d.innerHTML = '<span class="muted">' + new Date().toLocaleTimeString() + '</span> ' +
+    (kind === 'ok' ? '<span class="oktxt">' : kind === 'err' ? '<span class="errtxt">' :
+     kind === 'warn' ? '<span class="warntxt">' : '<span>') + esc(msg) + '</span>';
+  var el = document.getElementById('log');
+  el.insertBefore(d, el.firstChild);
+  while (el.children.length > 120) el.removeChild(el.lastChild);
+}
+function renderSteps() {
+  var ol = document.getElementById('steps');
+  ol.innerHTML = '';
+  STEPS.forEach(function (s, i) {
+    var r = flowState.results[s.id] || { status:'idle' };
+    var li = document.createElement('li');
+    li.className = r.status === 'ok' ? 'ok' : r.status === 'err' ? 'err' :
+                   r.status === 'running' ? 'active' : r.status === 'skip' ? 'skip' : '';
+    var badge = r.status === 'ok' ? '完成' : r.status === 'err' ? '失败' :
+                r.status === 'running' ? '执行中' : r.status === 'skip' ? '已跳过' : '待执行';
+    li.innerHTML = '<span class="num">' + (i + 1) + '</span><div><b>' + esc(s.title) + '</b>' +
+      '<div class="muted">' + esc(s.detail) + '</div>' +
+      (r.note ? '<div class="' + (r.status === 'err' ? 'errtxt' : 'muted') + '">' + esc(r.note) + '</div>' : '') +
+      '</div><span class="muted" style="margin-left:auto;white-space:nowrap">' + badge + '</span>';
+    ol.appendChild(li);
+  });
+}
+function setStep(id, status, note) {
+  flowState.results[id] = { status:status, note:note || '' };
+  renderSteps();
+}
+function checkAbort() {
+  if (flowState.abort) throw new Error('用户已停止流程');
+}
+function apiCall(req, label) {
+  log('→ ' + label + ' ' + JSON.stringify(req));
+  return window.ui_auto_call(req).then(function (res) {
+    log('← ' + label + ' ' + (res.ok ? 'OK' : res.code) +
+        (res.performed !== undefined ? ' performed=' + res.performed : '') +
+        (res.durationMs !== undefined ? ' ' + res.durationMs + 'ms' : '') +
+        (res.node && res.node.text ? ' text=' + JSON.stringify(res.node.text) : '') +
+        (res.detail ? ' detail=' + res.detail : ''), res.ok ? 'ok' : 'err');
+    return res;
+  }, function (res) {
+    log('← ' + label + ' 失败 ' + JSON.stringify(res), 'err');
+    throw new Error((res && res.code || 'ERROR') + ': ' + (res && res.message || '未知错误'));
+  });
+}
+function wait(ms) { return window.ui_auto_wait(ms); }
+function sleepCheck(ms) { return wait(ms).then(checkAbort); }
+
+/** 输入文本：优先 input_text（剪贴板粘贴，触发 App 输入回调），失败回退 set_text，并回读校验。 */
+function setTextAndVerify(sel, value, label) {
+  var req = Object.assign({}, sel, { action:'input_text', value:value, timeoutMs:8000 });
+  return apiCall(req, label + ' input_text').then(function (res) {
+    if (res.performed) return res;
+    return apiCall(Object.assign({}, sel, { action:'click', timeoutMs:3000 }), label + ' 聚焦')
+      .catch(function () {})
+      .then(function () { return sleepCheck(250); })
+      .then(function () { return apiCall(req, label + ' input_text 重试'); });
+  }).then(function (res) {
+    if (!res.performed) {
+      return apiCall(Object.assign({}, sel, { action:'set_text', value:value, timeoutMs:5000 }),
+        label + ' set_text 回退');
+    }
+    return res;
+  }).then(function (res) {
+    if (!res.performed) throw new Error(label + ' 输入未执行: ' + (res.detail || res.code));
+    return sleepCheck(500).then(function () {
+      return apiCall(Object.assign({}, sel, { action:'query', timeoutMs:3000 }), label + ' 回读');
+    });
+  }).then(function (check) {
+    var actual = check.node && check.node.text != null ? String(check.node.text) : '';
+    if (actual !== value) throw new Error(label + ' 回读不一致：期望 ' + value + '，实际 ' + actual);
+    log('✓ ' + label + ' 校验通过: ' + actual, 'ok');
+    return actual;
+  });
+}
+
+function runFlow() {
+  if (!window.ui_auto_call || !window.ui_auto_launch_app) {
+    log('js_bridge 未注入，请用 AutoUI App 打开本页面', 'err');
+    return;
+  }
+  if (flowState.running) return;
+  var pkg = (document.getElementById('p_pkg').value || '').trim() || PKG_DEFAULT;
+  var code = (document.getElementById('p_code').value || '').trim();
+  var qty = (document.getElementById('p_qty').value || '').trim();
+  var price = (document.getElementById('p_price').value || '').trim();
+  var dryRun = document.getElementById('p_dryrun').checked;
+  if (!code || !qty) { log('代码与数量不能为空', 'err'); return; }
+
+  flowState.running = true;
+  flowState.abort = false;
+  flowState.results = {};
+  renderSteps();
+  document.getElementById('btnRun').disabled = true;
+  document.getElementById('btnStop').disabled = false;
+  log('=== 开始买入流程 code=' + code + ' qty=' + qty + ' price=' + (price || '默认') +
+      ' dryRun=' + dryRun + ' ===');
+
+  var chain = Promise.resolve();
+
+  // 1. 启动同花顺
+  chain = chain.then(function () {
+    checkAbort(); setStep('launch', 'running');
+    log('→ ui_auto_launch_app ' + pkg);
+    return window.ui_auto_launch_app({ package:pkg }).then(function (res) {
+      log('← launch_app OK ' + (res.component || ''), 'ok');
+      setStep('launch', 'ok', res.component || pkg);
+    });
+  }).then(function () { return sleepCheck(1200); });
+
+  // 2. 定位底部「交易」Tab（TextView 不可点击，用 tap 手势点其中心）
+  chain = chain.then(function () {
+    checkAbort(); setStep('trade', 'running');
+    return apiCall({ text:'^交易$', package:pkg, action:'tap', timeoutMs:10000, allWindows:true }, '交易 Tab')
+      .then(function (res) {
+        setStep('trade', 'ok', res.node && res.node.boundsInScreen ? res.node.boundsInScreen.join(',') : '');
+      });
+  }).then(function () { return sleepCheck(700); });
+
+  var codeSel = {
+    resourceId:'com.hexin.plat.android:id/auto_stockcode',
+    package:pkg, allWindows:true, timeoutMs:8000
+  };
+  var nameSel = {
+    resourceId:'com.hexin.plat.android:id/stockname',
+    package:pkg, allWindows:true, timeoutMs:3000
+  };
+  // 3. 点击「买入」入口（交易首页菜单 / 二级买入 Tab 均适用；TextView 不可点击时用 tap 手势）
+  chain = chain.then(function () {
+    checkAbort(); setStep('buyTab', 'running');
+    return apiCall({ text:'^买入$', package:pkg, action:'tap', timeoutMs:10000, allWindows:true }, '买入入口')
+      .then(function () { return sleepCheck(800); })
+      .then(function () {
+        return apiCall(Object.assign({}, codeSel, { action:'query', timeoutMs:2000 }), '买入页探测')
+          .catch(function () { return null; });
+      })
+      .then(function (probe) {
+        if (probe && probe.ok) {
+          setStep('buyTab', 'ok', '已进入买入下单页');
+          return;
+        }
+        return apiCall({ text:'^买入$', package:pkg, clickable:true, action:'click', timeoutMs:6000, allWindows:true }, '二级买入 Tab')
+          .then(function () { return sleepCheck(600); })
+          .then(function () { setStep('buyTab', 'ok', '已切换到买入 Tab'); });
+      });
+  }).then(function () { return sleepCheck(400); });
+  // 4. 输入代码
+  chain = chain.then(function () {
+    checkAbort(); setStep('code', 'running');
+    return setTextAndVerify(codeSel, code, '代码').then(function (actual) {
+      setStep('code', 'ok', 'text=' + actual);
+    });
+  }).then(function () { return sleepCheck(400); });
+
+  var qtySel = {
+    class:'EditText',
+    parent:{ resourceId:'com.hexin.plat.android:id/stockvolume' },
+    package:pkg, allWindows:true, timeoutMs:8000
+  };
+  var priceSel = {
+    class:'EditText',
+    parent:{ resourceId:'com.hexin.plat.android:id/stockprice' },
+    package:pkg, allWindows:true, timeoutMs:8000
+  };
+  var couldBuySel = { resourceId:'com.hexin.plat.android:id/couldbuy', package:pkg,
+                      allWindows:true, timeoutMs:3000 };
+
+  // 5. 打开选股弹窗并点选代码（同花顺只有点选搜索结果才会初始化股票名/价格/可买数量）
+  chain = chain.then(function () {
+    checkAbort(); setStep('pick', 'running');
+    return apiCall(Object.assign({}, nameSel, { action:'tap', timeoutMs:6000 }), '打开选股弹窗')
+      .then(function () { return sleepCheck(400); })
+      .then(function () {
+        return apiCall({ class:'TextView', text:'^' + code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$',
+                         package:pkg, action:'tap', timeoutMs:10000, allWindows:true },
+                       '点选搜索结果 ' + code);
+      })
+      .then(function () { return sleepCheck(900); })
+      .then(function () {
+        return apiCall(Object.assign({}, nameSel, { action:'query', timeoutMs:3000 }), '股票名校验');
+      })
+      .then(function (res) {
+        var nm = res.node && res.node.text ? String(res.node.text) : '';
+        if (!nm || nm === '股票名称' || nm === '股票代码/简拼') {
+          throw new Error('选股后未解析出股票名称（仍为 ' + nm + '）');
+        }
+        log('✓ 同花顺已初始化股票: ' + nm, 'ok');
+        setStep('pick', 'ok', nm);
+      });
+  }).then(function () { return sleepCheck(400); });
+
+  // 6. 输入数量
+  chain = chain.then(function () {
+    checkAbort(); setStep('qty', 'running');
+    return setTextAndVerify(qtySel, qty, '数量').then(function (actual) {
+      setStep('qty', 'ok', 'text=' + actual);
+    });
+  }).then(function () { return sleepCheck(400); });
+
+  // 7. 可选价格 + 最终复核
+  chain = chain.then(function () {
+    checkAbort(); setStep('price', 'running');
+    var p = price ? setTextAndVerify(priceSel, price, '价格') : Promise.resolve();
+    return p.then(function () {
+      return apiCall(Object.assign({}, codeSel, { action:'query', timeoutMs:3000 }), '复核代码');
+    }).then(function (r1) {
+      return apiCall(Object.assign({}, qtySel, { action:'query', timeoutMs:3000 }), '复核数量')
+        .then(function (r2) {
+          return apiCall(Object.assign({}, nameSel, { action:'query', timeoutMs:3000 }), '复核股票名')
+            .then(function (r3) { return [r1, r2, r3]; });
+        });
+    }).then(function (a) {
+      var c = a[0].node && a[0].node.text;
+      var q = a[1].node && a[1].node.text;
+      var nm = a[2].node && a[2].node.text;
+      if (String(c) !== code || String(q) !== qty) {
+        throw new Error('最终校验失败: code=' + c + ' qty=' + q);
+      }
+      return apiCall(Object.assign({}, priceSel, { action:'query', timeoutMs:3000 }), '复核价格')
+        .catch(function () { return null; })
+        .then(function (rp) {
+          return apiCall(Object.assign({}, couldBuySel, { action:'query', timeoutMs:3000 }), '复核可买')
+            .catch(function () { return null; })
+            .then(function (rb) {
+              var pr = rp && rp.node ? rp.node.text : '-';
+              var cb = rb && rb.node ? rb.node.text : '-';
+              setStep('price', 'ok', 'code=' + c + ' qty=' + q + ' name=' + nm +
+                ' price=' + pr + ' ' + cb);
+            });
+        });
+    });
+  }).then(function () { return sleepCheck(300); });
+
+  // 8. 提交买入（演练模式跳过）
+  chain = chain.then(function () {
+    checkAbort();
+    if (dryRun) {
+      return apiCall({ text:'^买 入$', package:pkg, clickable:true, action:'query',
+                       timeoutMs:3000, allWindows:true }, '提交按钮探测')
+        .catch(function () { return null; })
+        .then(function (res) {
+          var desc = res && res.ok ? '已定位「买 入」按钮' : '未定位到提交按钮';
+          setStep('submit', 'skip', '演练模式：' + desc + '，未点击');
+          log('=== 演练完成：已打开同花顺并填好代码/数量，未提交委托 ===', 'warn');
+        });
+    }
+    setStep('submit', 'running');
+    return apiCall({ text:'^买 入$', package:pkg, clickable:true, action:'click', timeoutMs:8000, allWindows:true }, '提交买入')
+      .then(function (res) {
+        if (!res.performed) throw new Error('买入提交未执行');
+        setStep('submit', 'ok', '已点击「买 入」，请在手机确认委托/密码');
+        log('=== 已触发买入提交，请检查手机上的确认弹窗与委托结果 ===', 'warn');
+      });
+  });
+
+  chain.catch(function (e) {
+    log('流程异常: ' + e.message, 'err');
+    for (var k in flowState.results) {
+      if (flowState.results[k].status === 'running') setStep(k, 'err', e.message);
+    }
+  }).then(function () {
+    flowState.running = false;
+    document.getElementById('btnRun').disabled = false;
+    document.getElementById('btnStop').disabled = true;
+  });
+}
+function stopFlow() {
+  flowState.abort = true;
+  log('正在停止后续步骤...', 'warn');
+}
+
+function checkStatus() {
+  var badge = document.getElementById('bridgeStatus');
+  var info = document.getElementById('bridgeInfo');
+  if (!window.ui_auto_call || !window.ui_auto_launch_app) {
+    badge.className = 'pill bad';
+    badge.textContent = 'js_bridge 未注入';
+    info.textContent = '请用 AutoUI App 加载此页面（普通浏览器无 js_bridge）。';
+    return;
+  }
+  badge.className = 'pill ok';
+  badge.textContent = 'js_bridge 已就绪';
+  try {
+    var st = window.ui_auto_status();
+    info.textContent = 'serviceRunning=' + st.serviceRunning +
+      ' | accessibilityEnabled=' + st.accessibilityEnabled +
+      ' | overlayPermission=' + st.overlayPermission +
+      ' | lastPackage=' + (st.lastPackage || '-') +
+      ' | url=' + (st.currentUrl || '-');
+    if (!st.accessibilityEnabled) info.textContent += '  ⚠ 请先在 App 主界面开启无障碍服务';
+    log('状态: ' + JSON.stringify(st));
+  } catch (e) {
+    info.textContent = 'status error: ' + e;
+  }
+  if (location.search.indexOf('autorun=1') >= 0) runFlow();
+}
+
+// ---------------- 通用调试器 ----------------
+var PRESETS = [
+  { name:'交易 Tab', req:{ text:'^交易$', package:PKG_DEFAULT, action:'tap', timeoutMs:8000 } },
+  { name:'买入 Tab', req:{ text:'^买入$', package:PKG_DEFAULT, clickable:true, action:'click', timeoutMs:8000 } },
+  { name:'代码框', req:{ resourceId:'com.hexin.plat.android:id/auto_stockcode', action:'input_text', value:'588000' } },
+  { name:'数量框', req:{ class:'EditText', parent:{ resourceId:'com.hexin.plat.android:id/stockvolume' }, action:'input_text', value:'100' } },
+  { name:'提交买入(危险)', req:{ text:'^买 入$', package:PKG_DEFAULT, clickable:true, action:'click' } }
+];
+function showResult(res, meta) {
+  document.getElementById('result').textContent = JSON.stringify(res, null, 2);
+  if (meta) log(meta);
+}
+function getReq() {
+  try { return JSON.parse(document.getElementById('req').value); }
+  catch (e) { showResult({ ok:false, code:'CLIENT_JSON_ERROR', message:e.message }); return null; }
+}
+function runCallback() {
+  var req = getReq(); if (!req) return;
+  window.ui_auto_call(req, function (res) {
+    showResult(res, 'callback ' + (res.ok ? 'OK' : res.code));
+    log('调试调用 ' + (res.ok ? 'OK' : res.code), res.ok ? 'ok' : 'err');
+  });
+}
+function runPromise() {
+  var req = getReq(); if (!req) return;
+  window.ui_auto_call(req).then(function (res) {
+    showResult(res, 'Promise OK');
+  }).catch(function (res) {
+    showResult(res, 'Promise ' + (res && res.code));
+  });
+}
+function runLaunch() {
+  var pkg = (document.getElementById('p_pkg').value || '').trim() || PKG_DEFAULT;
+  window.ui_auto_launch_app({ package:pkg }).then(function (res) {
+    showResult(res, 'launch_app OK');
+  }).catch(function (res) {
+    showResult(res, 'launch_app 失败');
+  });
+}
+function runDump() {
+  window.ui_auto_dump({ maxNodes:400, maxDepth:40, package:PKG_DEFAULT }, function (res) {
+    lastTree = res.nodes || [];
+    showResult({ ok:res.ok, total:res.total, truncated:res.truncated, nodes:lastTree.slice(0, 20) },
+      'ui_auto_dump 共 ' + lastTree.length + ' 个节点');
+    renderTree();
+  });
+}
+function renderTree() {
+  var kw = (document.getElementById('treeFilter').value || '').toLowerCase();
+  var body = document.getElementById('treeBody');
+  body.innerHTML = '';
+  var rows = 0;
+  for (var i = 0; i < lastTree.length && rows < 150; i++) {
+    var n = lastTree[i];
+    var hay = [n.class, n.text, n.resourceId, n.contentDescription, n.package].join(' ').toLowerCase();
+    if (kw && hay.indexOf(kw) < 0) continue;
+    rows++;
+    var tr = document.createElement('tr');
+    var flags = [];
+    if (n.clickable) flags.push('clickable');
+    if (n.focusable) flags.push('focusable');
+    if (n.editable) flags.push('editable');
+    if (n.scrollable) flags.push('scrollable');
+    var b = n.boundsInScreen || [];
+    tr.innerHTML = '<td>' + n.index + '</td><td><b>' + esc(n.class || '') + '</b><br>' +
+      (n.text ? 'text: ' + esc(n.text) + '<br>' : '') +
+      (n.resourceId ? 'id: ' + esc(n.resourceId) + '<br>' : '') +
+      (n.contentDescription ? 'desc: ' + esc(n.contentDescription) : '') + '</td>' +
+      '<td>' + (b.length ? b.join(',') : '-') + '</td><td>' + flags.join('<br>') + '</td>' +
+      '<td><button onclick="pickNode(' + i + ')">填入</button></td>';
+    body.appendChild(tr);
+  }
+  if (!rows) body.innerHTML = '<tr><td colspan="5" class="muted">无匹配节点</td></tr>';
+}
+function pickNode(i) {
+  var n = lastTree[i]; if (!n) return;
+  var req = { action:'query', timeoutMs:1000 };
+  if (n.resourceId) req.resourceId = n.resourceId;
+  else if (n.text) req.text = n.text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  else if (n.contentDescription) req.contentDescription = n.contentDescription.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  else req.class = n.class;
+  document.getElementById('req').value = JSON.stringify(req, null, 2);
+}
+(function init() {
+  var box = document.getElementById('presets');
+  PRESETS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.className = 'chip'; b.textContent = p.name;
+    b.onclick = function () { document.getElementById('req').value = JSON.stringify(p.req, null, 2); };
+    box.appendChild(b);
+  });
+  renderSteps();
+  window.onUiAutoReady = checkStatus;
+  if (window.__uiAutoBridgeReady) checkStatus();
+  else setTimeout(checkStatus, 600);
+  log('测试页已就绪，等待 js_bridge 注入');
+})();
+</script>
+</body>
+</html>

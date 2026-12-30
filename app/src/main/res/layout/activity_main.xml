@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="@color/text"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="无界面 WebView + 无障碍服务 js_bridge"
+            android:textColor="@color/text_muted"
+            android:textSize="13sp" />
+
+        <!-- 运行状态 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="运行状态"
+                android:textColor="@color/text"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="无界面 WebView 服务" />
+                <TextView android:id="@+id/tv_service" style="@style/RowValue" android:text="未运行" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="无障碍服务" />
+                <TextView android:id="@+id/tv_a11y" style="@style/RowValue" android:text="未开启" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="悬浮窗权限" />
+                <TextView android:id="@+id/tv_overlay" style="@style/RowValue" android:text="未授予" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/Row">
+                <TextView style="@style/RowLabel" android:text="当前加载地址" />
+                <TextView android:id="@+id/tv_url" style="@style/RowValue" android:text="-" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- 操作按钮 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@color/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="10dp"
+                android:text="控制"
+                android:textColor="@color/text"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <LinearLayout style="@style/ButtonRow">
+                <Button android:id="@+id/btn_toggle_service" style="@style/ActionButton" android:text="停止服务" />
+                <Button android:id="@+id/btn_config" style="@style/ActionButton" android:text="配置" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ButtonRow">
+                <Button android:id="@+id/btn_a11y" style="@style/ActionButton" android:text="无障碍设置" />
+                <Button android:id="@+id/btn_overlay" style="@style/ActionButton" android:text="悬浮窗权限" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ButtonRow">
+                <Button android:id="@+id/btn_reload" style="@style/ActionButton" android:text="重新加载" />
+                <Button android:id="@+id/btn_local" style="@style/ActionButton" android:text="内置测试页" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="提示：请开启无障碍服务与悬浮窗权限，WebView 会在屏幕外以模拟窗口尺寸运行，不会干扰当前界面。"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- 日志 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@color/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="实时日志"
+                    android:textColor="@color/text"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <Button
+                    android:id="@+id/btn_clear_log"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:text="清空"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_log"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:layout_marginTop="8dp"
+                android:background="#F8FAFC"
+                android:fontFamily="monospace"
+                android:gravity="top"
+                android:padding="10dp"
+                android:scrollbars="vertical"
+                android:textColor="#334155"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

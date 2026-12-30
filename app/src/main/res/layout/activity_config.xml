@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="WebView 与桥接配置"
+            android:textColor="@color/text"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@color/card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView style="@style/FieldLabel" android:text="WebView 页面地址（默认 https://auto_ui.52etf.vip/ths_ptrade_client）" />
+            <EditText android:id="@+id/et_url" style="@style/FieldInput" android:hint="http://192.168.1.x:8765/" />
+
+            <TextView style="@style/FieldLabel" android:text="模拟窗口宽度 (dp)" />
+            <EditText android:id="@+id/et_width" style="@style/FieldInput" android:inputType="number" android:hint="360" />
+
+            <TextView style="@style/FieldLabel" android:text="模拟窗口高度 (dp)" />
+            <EditText android:id="@+id/et_height" style="@style/FieldInput" android:inputType="number" android:hint="640" />
+
+            <TextView style="@style/FieldLabel" android:text="节点查找超时 (ms)" />
+            <EditText android:id="@+id/et_timeout" style="@style/FieldInput" android:inputType="number" android:hint="3000" />
+
+            <TextView style="@style/FieldLabel" android:text="轮询间隔 (ms)" />
+            <EditText android:id="@+id/et_poll" style="@style/FieldInput" android:inputType="number" android:hint="100" />
+
+            <CheckBox
+                android:id="@+id/cb_all_windows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="搜索所有无障碍窗口（包括非活动窗口）"
+                android:textColor="@color/text" />
+
+            <CheckBox
+                android:id="@+id/cb_event_push"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="向 JS 推送无障碍事件（window.ui_auto_on_event）"
+                android:textColor="@color/text" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="支持 http://、https://、file:///android_asset/...；也可通过 adb 启动：\nadb shell am start -n com.autoui.bridge/.MainActivity --es url http://192.168.71.81:8765/"
+                android:textColor="@color/text_muted"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btn_save" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="保存并重载" />
+            <Button android:id="@+id/btn_reset" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="恢复默认" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_local"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="加载 App 内置测试页" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoUI 内置测试页</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 24px; color: #111827; background: #f5f7fb; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0 0 8px; }
+  .ok { color: #15803d; font-weight: 600; }
+  .bad { color: #dc2626; font-weight: 600; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow: auto; font-size: 12px; }
+  button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-size: 14px; margin-right: 8px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>AutoUI Bridge 内置测试页</h1>
+    <p id="status">检测 js_bridge 中...</p>
+    <button onclick="run()">执行示例调用</button>
+    <button onclick="dump()">导出无障碍树</button>
+  </div>
+  <div class="card"><h3>结果</h3><pre id="out">等待调用...</pre></div>
+<script>
+function run() {
+  ui_auto_call({ text: '.*', action: 'query', timeoutMs: 1000 }, function (res) {
+    document.getElementById('out').textContent = JSON.stringify(res, null, 2);
+  });
+}
+function dump() {
+  ui_auto_dump({ maxNodes: 60 }, function (res) {
+    document.getElementById('out').textContent = JSON.stringify(res, null, 2);
+  });
+}
+function boot() {
+  var ok = !!(window.ui_auto_call && window.js_bridge);
+  var el = document.getElementById('status');
+  el.className = ok ? 'ok' : 'bad';
+  el.textContent = ok ? 'js_bridge 注入成功' : 'js_bridge 未注入';
+  if (ok) run();
+}
+if (window.__uiAutoBridgeReady) boot(); else window.onUiAutoReady = boot;
+</script>
+</body>
+</html>

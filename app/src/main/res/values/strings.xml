@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AutoUI Bridge</string>
+    <string name="config_title">配置</string>
+    <string name="accessibility_service_label">AutoUI 无障碍桥接</string>
+    <string name="accessibility_service_desc">允许内置 WebView 页面通过 js_bridge 查找界面节点并执行点击、输入等自动化操作。</string>
+    <string name="channel_name">AutoUI 后台服务</string>
+    <string name="notification_title">AutoUI Bridge 运行中</string>
+    <string name="notification_text">无界面 WebView 与无障碍桥接已启动，点击返回主界面</string>
+</resources>

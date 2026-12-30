@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoUI 无障碍匹配目标页</title>
+<style>
+  body { margin:0; padding:16px; background:#f5f7fb; color:#111827; font:15px/1.6 -apple-system,"PingFang SC",sans-serif; }
+  h1 { font-size:20px; }
+  h2 { font-size:16px; margin-top:24px; }
+  .card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:16px; margin-bottom:14px; }
+  .btn { display:inline-block; background:#2563eb; color:#fff; border:0; border-radius:8px; padding:10px 18px; margin:6px 6px 6px 0; font-size:15px; }
+  .btn.red { background:#dc2626; }
+  .btn.green { background:#15803d; }
+  input { width:100%; padding:10px; border:1px solid #d1d5db; border-radius:8px; margin:6px 0; font-size:15px; }
+  .muted { color:#6b7280; font-size:13px; }
+  .status { background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:10px; margin-top:10px; }
+  #log { font:12px monospace; white-space:pre-wrap; }
+  .scroll { height:140px; overflow:auto; border:1px solid #e5e7eb; border-radius:8px; padding:8px; }
+  .scroll div { padding:8px; border-bottom:1px solid #f1f5f9; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>无障碍匹配目标页</h1>
+  <div class="muted">在手机浏览器打开本页后，再通过 AutoUI App 加载的测试台发送 ui_auto_call 匹配下列元素。</div>
+  <div class="status" id="clickLog">点击记录：无</div>
+  <div style="margin-top:10px"><a href="index.html">← 返回测试台</a></div>
+</div>
+
+<div class="card">
+  <h2>按钮（文本正则匹配示例）</h2>
+  <button class="btn" onclick="hit('买入')">买入</button>
+  <button class="btn red" onclick="hit('确认买入')">确认买入</button>
+  <button class="btn green" onclick="hit('卖出')">卖出</button>
+  <button class="btn" onclick="hit('撤销委托')">撤销委托</button>
+  <button class="btn" onclick="hit('立即下单')">立即下单</button>
+</div>
+
+<div class="card">
+  <h2>输入框（set_text / hint 匹配）</h2>
+  <input id="code" placeholder="请输入股票代码" aria-label="股票代码输入框">
+  <input id="price" placeholder="请输入委托价格" aria-label="委托价格输入框">
+  <label><input type="checkbox" id="agree" style="width:auto"> 我已阅读并同意交易规则</label>
+</div>
+
+<div class="card">
+  <h2>可滚动列表（scrollable 匹配）</h2>
+  <div class="scroll">
+    <div>条目 1：贵州茅台 600519</div>
+    <div>条目 2：宁德时代 300750</div>
+    <div>条目 3：比亚迪 002594</div>
+    <div>条目 4：招商银行 600036</div>
+    <div>条目 5：中国平安 601318</div>
+    <div>条目 6：五粮液 000858</div>
+    <div>条目 7：隆基绿能 601012</div>
+  </div>
+</div>
+
+<script>
+function hit(name) {
+  document.getElementById('clickLog').textContent =
+    '点击记录：' + name + ' @ ' + new Date().toLocaleTimeString();
+}
+</script>
+</body>
+</html>
